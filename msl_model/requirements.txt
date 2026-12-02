@@ -1,0 +1,14 @@
+# torch-ийг ТУСДАА суулгана (RTX 5070-д CUDA 12.8 хувилбар):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Дараа нь:  pip install -r requirements.txt
+transformers==5.22.1
+tokenizers>=0.23
+sentencepiece>=0.2
+protobuf>=5
+numpy
+pyyaml>=6
+pose-format>=0.15
+sacrebleu>=2.4
+tensorboard
+opencv-python-headless
+pympi-ling>=1.70

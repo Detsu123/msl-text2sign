@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+*.mp4
+*.mkv
+*.webm
+*.wav
+*.pose
+*.pt
+*.ckpt
+*.zip
+msl_model/tests/fake/
+out/

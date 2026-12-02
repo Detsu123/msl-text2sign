@@ -1,0 +1,114 @@
+data_root: tests/fake/final
+raw_roots:
+- tests/fake/drive1
+mnsl_root: tests/fake/mnsl
+work_dir: tests/fake/work
+split_version: v1
+verified_list: tests/fake/verified.txt
+n_dev_videos: 1
+n_test_videos: 1
+lag_shift:
+- 0.5
+- 1.5
+include_unusable: false
+fps: 25
+smooth_input: true
+seed: 42
+augment:
+  speed: 0.1
+  scale: 0.05
+  rotate_deg: 5
+  noise: 0.005
+vq:
+  hidden: 32
+  code_dim: 32
+  K: 32
+  res_per_level: 2
+  dropout: 0.1
+  decay: 0.99
+  window: 64
+  batch: 16
+  lr: 0.0002
+  warmup: 20
+  steps: 300
+  lambda_vel: 0.5
+  beta: 0.25
+  hand_weight: 2.0
+  reset_every: 100
+  log_every: 50
+  eval_every: 150
+  use_mnsl: true
+t2t:
+  cond_hands: true
+  text_model: tiny
+  K: 32
+  d: 32
+  layers: 2
+  heads: 4
+  ff: 64
+  dropout: 0.1
+  max_len: 160
+  max_text: 64
+  grad_ckpt: false
+  batch: 8
+  lr: 0.0003
+  encoder_lr: 1.0e-05
+  warmup: 20
+  dict_steps: 30
+  steps: 120
+  dict_mix: 0.1
+  freeze_epochs: 1
+  unfreeze_layers: 4
+  label_smoothing: 0.1
+  token_noise: 0.1
+  part_weights:
+  - 1.0
+  - 0.5
+  - 0.5
+  only_verified: false
+  use_mnsl: true
+  log_every: 30
+  eval_every: 60
+  gen_every: 60
+  dev_gen_n: 4
+baseline:
+  text_model: tiny
+  d: 32
+  layers: 2
+  heads: 4
+  ff: 64
+  dropout: 0.1
+  frame_stride: 2
+  max_frames: 120
+  max_text: 64
+  grad_ckpt: false
+  batch: 8
+  lr: 0.0003
+  encoder_lr: 1.0e-05
+  warmup: 20
+  steps: 90
+  freeze_epochs: 1
+  unfreeze_layers: 4
+  input_noise: 0.05
+  log_every: 30
+  gen_every: 45
+  dev_gen_n: 4
+backtrans:
+  text_model: tiny
+  d: 32
+  layers: 1
+  heads: 4
+  ff: 64
+  dropout: 0.1
+  train_embeddings: false
+  max_frames: 500
+  max_text: 64
+  batch: 8
+  lr: 0.0001
+  t5_lr: 5.0e-05
+  warmup: 10
+  steps: 60
+  log_every: 20
+  eval_every: 30
+  dev_n: 6
+# [run2 patch]

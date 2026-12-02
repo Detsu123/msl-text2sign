@@ -1,0 +1,131 @@
+# ===== Өгөгдлийн зам (заавал өөрчилнө) =====
+# Windows дээр "/" тэмдэгт ашиглана, хоосон зайтай бол хашилтанд бичнэ.
+data_root: D:/MSL_final                 # export.py --out хавтас: 03_processed/segments.jsonl, splits/v1/
+raw_roots:                              # 5 гишүүний татсан msl-data хавтас (01_interim/.../pose/full.pose-ийг эндээс хайна)
+  - D:/msl_drives/member1/msl-data
+  - D:/msl_drives/member2/msl-data
+  - D:/msl_drives/member3/msl-data
+  - D:/msl_drives/member4/msl-data
+  - D:/msl_drives/member5/msl-data
+mnsl_root: null                         # mnsl.mn толийн хавтас байвал, жишээ: D:/msl_drives/member1/msl-data/mnsl
+work_dir: D:/msl_work                   # бэлтгэсэн өгөгдөл ба загварууд энд хадгалагдана (~20 GB)
+
+# ===== Хуваалт =====
+split_version: v1                       # verified_list өгөөгүй үед splits/v1/{train,dev,test}.txt
+verified_list: null                     # хүн шалгасан video_id жагсаалт (txt). Өгвөл dev/test-ийг эднээс сонгоно
+n_dev_videos: 3
+n_test_videos: 3
+lag_shift: [0.5, 1.5]                   # шалгаагүй өгүүлбэрийн цонхыг (эхлэл, төгсгөл) сек-ээр хойш шилжүүлэх
+include_unusable: false
+fps: 25
+smooth_input: true
+seed: 42
+
+augment:                                # өгүүллийн VIII бүлгийн 4-р хэсэг
+  speed: 0.1
+  scale: 0.05
+  rotate_deg: 5
+  noise: 0.005
+
+# ===== GPU санах ой (RTX 5070, 12 GB) =====
+# Доорх batch-ууд 12 GB-д багтана. "CUDA out of memory" гарвал тухайн batch-ийг хоёр дахин багасгана:
+#   python train_t2t.py --set t2t.batch=16
+
+# ===== 1-р үе шат: хэсэгчилсэн VQ-VAE =====
+vq:
+  hidden: 512
+  code_dim: 512
+  K: 512
+  res_per_level: 2                      # 2 түвшин x 2 = 4 үлдэгдэл блок
+  dropout: 0.1
+  decay: 0.99
+  window: 64
+  batch: 256
+  lr: 2.0e-4
+  warmup: 1000
+  steps: 100000
+  lambda_vel: 0.5
+  beta: 0.25
+  hand_weight: 2.0
+  reset_every: 100
+  log_every: 100
+  eval_every: 2000
+  use_mnsl: true
+
+# ===== 2-р үе шат: текст -> токен =====
+t2t:
+  cond_hands: true                      # гарын токеныг тухайн алхмын биеийн токеноос хамааруулна (өгүүллийн эцсийн загвар)
+  text_model: google/mt5-base
+  K: 512
+  d: 512
+  layers: 6
+  heads: 8
+  ff: 2048
+  dropout: 0.1
+  max_len: 160                          # токен (= 25.6 сек)
+  max_text: 64
+  grad_ckpt: true
+  batch: 32
+  lr: 3.0e-4
+  encoder_lr: 1.0e-5
+  warmup: 2000
+  dict_steps: 4000                      # mnsl.mn толийн шат
+  steps: 60000                          # мэдээний шат
+  dict_mix: 0.1
+  freeze_epochs: 5
+  unfreeze_layers: 4
+  label_smoothing: 0.1
+  token_noise: 0.1
+  part_weights: [1.0, 0.5, 0.5]
+  only_verified: false                  # true: зөвхөн хүн шалгасан өгүүлбэр (нэмэлт туршилт)
+  use_mnsl: true
+  log_every: 100
+  eval_every: 1000
+  gen_every: 5000
+  dev_gen_n: 100
+
+# ===== Суурь загвар: Progressive Transformer =====
+baseline:
+  text_model: google/mt5-base
+  d: 512
+  layers: 6
+  heads: 8
+  ff: 2048
+  dropout: 0.1
+  frame_stride: 2                       # 12.5 кадр/сек дээр сургаж, 25 руу буцааж сунгана
+  max_frames: 300
+  max_text: 64
+  grad_ckpt: true
+  batch: 32
+  lr: 3.0e-4
+  encoder_lr: 1.0e-5
+  warmup: 2000
+  steps: 40000
+  freeze_epochs: 5
+  unfreeze_layers: 4
+  input_noise: 0.05
+  only_verified: false                  # true: текст нь засаагүй өгүүлбэрийг сургалтад оруулахгүй
+  log_every: 100
+  gen_every: 5000
+  dev_gen_n: 100
+
+# ===== Буцаах орчуулга: поз -> текст =====
+backtrans:
+  text_model: google/mt5-base
+  d: 512
+  layers: 4
+  heads: 8
+  ff: 2048
+  dropout: 0.1
+  train_embeddings: false
+  only_verified: false                  # true: текст нь засаагүй өгүүлбэрийг сургалтад оруулахгүй
+  max_frames: 500
+  max_text: 64
+  batch: 16
+  lr: 1.0e-4
+  t5_lr: 5.0e-5
+  warmup: 1000
+  steps: 30000
+  log_every: 100
+  eval_every: 2000
+  dev_n: 300

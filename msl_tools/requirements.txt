@@ -1,0 +1,8 @@
+# Python 3.11 эсвэл 3.10 ашиглана (3.12+ дээр mediapipe ажиллахгүй байж болно)
+mediapipe==0.10.21
+pose-format>=0.15
+pympi-ling>=1.70
+yt-dlp[default]
+opencv-python-headless<4.12
+numpy<2
+# Хүүхэлдэйн кино (asr.py --vocals): pip install faster-whisper demucs soundfile
